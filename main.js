@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==========================================================================
-     9. CONTACT FORM INTERACTIVE VALIDATION & SIMULATION
+     9. CONTACT FORM INTERACTIVE VALIDATION & FORMSPREE SUBMISSION
      ========================================================================== */
   const contactForm = document.getElementById('contact-form');
   const nameInput = document.getElementById('name');
@@ -365,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Helper to show field error
-  function setError(input, messageId) {
+  function setError(input) {
     const group = input.closest('.form__group');
     if (group) {
       group.classList.add('has-error');
@@ -392,9 +392,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Handle Form Submission
+  // Helper to display safe form alert
+  function showFormAlert(type, iconClass, messageText) {
+    if (!formAlert) return;
+    formAlert.className = `form__alert ${type}`;
+    formAlert.innerHTML = `<i class="${iconClass}"></i> `;
+    formAlert.appendChild(document.createTextNode(messageText));
+    formAlert.style.display = 'block';
+  }
+
+  // Handle Form Submission (sends real POST request to Formspree)
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       let hasError = false;
@@ -428,35 +437,60 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Simulate sending state
+      const senderName = nameInput.value.trim();
+      const formAction = contactForm.getAttribute('action');
+
+      // Show sending state
       submitBtn.classList.add('is-submitting');
       submitBtn.disabled = true;
+      if (formAlert) {
+        formAlert.style.display = 'none';
+      }
 
-      setTimeout(() => {
+      try {
+        const response = await fetch(formAction, {
+          method: 'POST',
+          body: new FormData(contactForm),
+          headers: {
+            Accept: 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          showFormAlert(
+            'success',
+            'ri-checkbox-circle-fill',
+            `Thank you, ${senderName}! Your message has been sent successfully. I will get back to you soon!`
+          );
+          contactForm.reset();
+
+          setTimeout(() => {
+            if (formAlert) {
+              formAlert.style.display = 'none';
+            }
+          }, 6000);
+        } else {
+          let errorMessage = 'Oops! Something went wrong while sending your message. Please try again.';
+          try {
+            const data = await response.json();
+            if (data && Array.isArray(data.errors) && data.errors.length > 0) {
+              errorMessage = data.errors.map(err => err.message).join(', ');
+            }
+          } catch (_) {
+            // Keep default error message
+          }
+          showFormAlert('error', 'ri-error-warning-fill', errorMessage);
+        }
+      } catch (error) {
+        showFormAlert(
+          'error',
+          'ri-error-warning-fill',
+          'Network error! Please check your internet connection and try again.'
+        );
+      } finally {
         submitBtn.classList.remove('is-submitting');
         submitBtn.disabled = false;
-
-        // Show success alert
-        if (formAlert) {
-          formAlert.className = 'form__alert success';
-          formAlert.innerHTML = `
-            <i class="ri-checkbox-circle-fill"></i> 
-            Thank you, <strong>${nameInput.value.trim()}</strong>! Your message has been sent successfully. I will get back to you soon!
-          `;
-          formAlert.style.display = 'block';
-        }
-
-        // Reset form
-        contactForm.reset();
-
-        // Hide alert after 6 seconds
-        setTimeout(() => {
-          if (formAlert) {
-            formAlert.style.display = 'none';
-          }
-        }, 6000);
-
-      }, 1400);
+      }
     });
   }
 
