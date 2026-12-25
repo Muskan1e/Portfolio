@@ -325,6 +325,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Projects Section
     sr.reveal('.project__card', { interval: 180 });
 
+    // Articles & Certificates Sections
+    sr.reveal('.article__card', { interval: 180 });
+    sr.reveal('.certificate__card', { interval: 180 });
+
     // Work / Timeline Section
     sr.reveal('.work__tabs', { delay: 200 });
     sr.reveal('.timeline__item', { interval: 180, origin: 'left' });
@@ -340,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sr.reveal('.contact__form-wrapper', { origin: 'right', delay: 300 });
 
     // Footer
-    sr.reveal('.footer__content', { interval: 150 });
+    sr.reveal('.footer__inner', { delay: 150 });
   }
 
 
@@ -453,25 +457,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 6000);
 
       }, 1400);
-    });
-  }
-
-
-  /* ==========================================================================
-     10. DOWNLOAD CV BUTTON INTERACTION
-     ========================================================================== */
-  const downloadCvBtn = document.getElementById('download-cv-btn');
-  if (downloadCvBtn) {
-    downloadCvBtn.addEventListener('click', (e) => {
-      const href = downloadCvBtn.getAttribute('href');
-      // If still set to default hash link, notify the user nicely
-      if (href === '#' || href === '#contact') {
-        // Allow smooth scroll to contact section
-        const contactSection = document.getElementById('contact');
-        if (contactSection) {
-          contactSection.scrollIntoView({ behavior: 'smooth' });
-        }
-      }
     });
   }
 
